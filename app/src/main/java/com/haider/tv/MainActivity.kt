@@ -256,7 +256,7 @@ fun HaiderTvApp(storage: TvStorage) {
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = { Text("Buscar canal o categoría...") },
+                placeholder = { Text("Buscar canal, película o categoría...") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = AccentBlue) },
                 trailingIcon = {
                     if (searchQuery.isNotEmpty()) {
@@ -338,7 +338,7 @@ fun HaiderTvApp(storage: TvStorage) {
                 }
             }
 
-            // COLUMNA 2: PANEL CENTRAL (REPRODUCTOR, LISTAS M3U O CONFIGURACIÓN)
+            // COLUMNA 2: PANEL CENTRAL (REPRODUCTOR, PELÍCULAS, LISTAS M3U O CONFIGURACIÓN)
             Box(
                 modifier = Modifier
                     .weight(1.6f)
@@ -370,6 +370,22 @@ fun HaiderTvApp(storage: TvStorage) {
                             },
                             onLogout = {
                                 scope.launch { storage.setLoggedIn(false) }
+                            }
+                        )
+                    }
+
+                    MenuSection.MOVIES -> {
+                        FreeMoviesCatalogPanel(
+                            searchQuery = searchQuery,
+                            onPlayMovie = { title, mp4Url, posterUrl, folderName ->
+                                currentChannel = Channel(
+                                    name = title,
+                                    url = mp4Url,
+                                    logo = posterUrl,
+                                    group = folderName
+                                )
+                                isFullscreen = true
+                                scope.launch { storage.addToHistory(mp4Url) }
                             }
                         )
                     }
