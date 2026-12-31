@@ -1,0 +1,7 @@
+#EXTM3U
+#EXTINF:-1 group-title="PELÍCULAS",Big Buck Bunny (Prueba MP4)
+https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4
+#EXTINF:-1 group-title="PELÍCULAS",Sintel (Prueba MP4)
+https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4
+#EXTINF:-1 group-title="PELÍCULAS",Tears of Steel (Prueba MP4)
+https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4
