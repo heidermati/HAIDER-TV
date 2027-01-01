@@ -7,7 +7,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.focusable
+import androidx.compose.foundation.ExperimentalFoundationApi
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -82,12 +83,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.foundation.ExperimentalFoundationApi
+private val AccentBlue = Color(0xFF00C2FF)
+private val AccentGreen = Color(0xFF00E676)
+private val GlassPanel = Color(0xFF151922)
+private val LiveRed = Color(0xFFE53935)
+
+private val AccentBlue = Color(0xFF00C2FF)
+private val AccentGreen = Color(0xFF00E676)
+private val GlassPanel = Color(0xFF151922)
+private val HaiderCursorBrush = Brush.horizontalGradient(listOf(AccentBlue, AccentGreen))
+
 
 private val TvAccentBlue = Color(0xFF00C2FF)
 private val TvAccentGreen = Color(0xFF00E676)
 private val TvGlassPanel = Color(0xFF151922)
-private val TvLiveRed = Color(0xFFE53935)  
+private val HaiderCursorBrush = Brush.horizontalGradient(listOf(AccentBlue, AccentGreen))
+
 
 private val HaiderBg = Color(0xFF0A0D12)
 private val HaiderSurface = Color(0xFF12161F)
@@ -141,6 +153,7 @@ private fun Modifier.haiderFocusCursor(
             }
         )
 }
+@OptIn(ExperimentalFoundationApi::class)
 
 @Composable
 fun HeiderTvApp(
