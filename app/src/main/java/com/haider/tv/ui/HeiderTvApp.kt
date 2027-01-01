@@ -84,10 +84,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 
-val AccentBlue = Color(0xFF00C2FF)
-val AccentGreen = Color(0xFF00E676)
-val GlassPanel = Color(0xFF151922)
-val LiveRed = Color(0xFFE53935)
+private val AccentBlue = Color(0xFF00C2FF)
+private val AccentGreen = Color(0xFF00E676)
+private val GlassPanel = Color(0xFF151922)
+private val LiveRed = Color(0xFFE53935)  
 
 private val HaiderBg = Color(0xFF0A0D12)
 private val HaiderSurface = Color(0xFF12161F)
