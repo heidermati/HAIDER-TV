@@ -1,50 +1,66 @@
 package com.haider.tv.ui
 
-import android.os.SystemClock
-import androidx.compose.foundation.BorderStroke
+import android.view.KeyEvent
+import android.view.View
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.ChildCare
-import androidx.compose.material.icons.outlined.DisplaySettings
-import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.LiveTv
-import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Movie
-import androidx.compose.material.icons.outlined.OpenInFull
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.PlayCircle
-import androidx.compose.material.icons.outlined.ReceiptLong
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Tv
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.automirrored.filled.ListAlt
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.ChildCare
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CloseFullscreen
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.Newspaper
+import androidx.compose.material.icons.filled.OpenInFull
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.PlaylistAdd
+import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SportsSoccer
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Tv
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,194 +76,545 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.media3.ui.PlayerView
 
-private val AzulVerdeCursorBrush = Brush.horizontalGradient(
-    colors = listOf(Color(0xFF00C2FF), Color(0xFF00E676))
-)
+val AccentBlue = Color(0xFF00C2FF)
+val AccentGreen = Color(0xFF00E676)
+val GlassPanel = Color(0xFF151922)
+val LiveRed = Color(0xFFE53935)
 
-enum class TvSection(val label: String, val icon: ImageVector) {
-    TV("TV", Icons.Outlined.LiveTv),
-    FREE("GRATIS", Icons.Outlined.PlayCircle),
-    FEATURED("DESTACADOS", Icons.Outlined.LocalFireDepartment),
-    MOVIES("PELICULA", Icons.Outlined.Movie),
-    SERIES("SERIES", Icons.Outlined.Tv),
-    KIDS("KIDS", Icons.Outlined.ChildCare),
-    ANIME("ANIME", Icons.Outlined.AutoAwesome)
-}
-
-enum class SettingsTab(val label: String, val icon: ImageVector) {
-    ACCOUNT("Mi Cuenta", Icons.Outlined.Person),
-    ORDERS("Order Historial de pedidos", Icons.Outlined.ReceiptLong),
-    MY_LIST("Mi lista", Icons.Outlined.GridView),
-    LOCK("Bloqueo", Icons.Outlined.Lock),
-    PLAYBACK("Configuración global de reproducción", Icons.Outlined.DisplaySettings),
-    ABOUT("Sobre nosotros", Icons.Outlined.Info),
-    SETTINGS("Configuración", Icons.Outlined.Settings)
-}
+private val HaiderBg = Color(0xFF0A0D12)
+private val HaiderSurface = Color(0xFF12161F)
+private val HaiderBorder = Color(0xFF232936)
+private val HaiderCursorBrush = Brush.horizontalGradient(listOf(AccentBlue, AccentGreen))
 
 data class HeiderTvChannelUi(
     val id: String,
     val name: String,
-    val streamUrl: String = "",
-    val group: String = "TV"
+    val streamUrl: String,
+    val group: String = ""
 )
+
+enum class TvSection(val label: String) {
+    TV("TV"),
+    GRATIS("GRATIS"),
+    DESTACADOS("DESTACADOS"),
+    PELICULA("PELICULA"),
+    SERIES("SERIES"),
+    KIDS("KIDS"),
+    ANIME("ANIME")
+}
+
+enum class SettingsTab(val label: String) {
+    MY_ACCOUNT("Mi Cuenta"),
+    ORDER_HISTORY("Order Historial de pedidos"),
+    MY_LIST("Mi lista"),
+    LOCK("Bloqueo"),
+    GLOBAL_PLAYBACK("Configuración global de reproducción"),
+    ABOUT("Sobre nosotros"),
+    SETTINGS("Configuración")
+}
+
+private fun Modifier.haiderFocusCursor(
+    focused: Boolean,
+    active: Boolean = false,
+    radiusDp: Int = 8
+): Modifier {
+    val shape = RoundedCornerShape(radiusDp.dp)
+    return this
+        .clip(shape)
+        .then(
+            when {
+                focused -> Modifier
+                    .background(HaiderCursorBrush.let { Brush.horizontalGradient(listOf(AccentBlue.copy(alpha = 0.16f), AccentGreen.copy(alpha = 0.16f))) })
+                    .border(width = 1.5.dp, brush = HaiderCursorBrush, shape = shape)
+                active -> Modifier
+                    .background(Color.White.copy(alpha = 0.08f))
+                    .border(width = 1.dp, color = AccentBlue.copy(alpha = 0.65f), shape = shape)
+                else -> Modifier
+            }
+        )
+}
 
 @Composable
 fun HeiderTvApp(
     channels: List<HeiderTvChannelUi>,
     currentChannel: HeiderTvChannelUi?,
     clockText: String,
-    playerViewFactory: () -> PlayerView,
+    isLoadingChannels: Boolean = false,
+    favoritesIds: Set<String> = emptySet(),
+    historyIds: List<String> = emptyList(),
+    playerViewFactory: () -> View,
     onSelectChannel: (HeiderTvChannelUi) -> Unit,
-    onOpenSearch: () -> Unit = {},
-    onOpenHistory: () -> Unit = {},
-    onOpenSettingsDrawer: () -> Unit = {},
-    logoContent: @Composable (Modifier) -> Unit = { mod ->
-        Text(
-            text = "HAIDER TV",
-            color = Color.White,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            modifier = mod
-        )
-    },
-    channelLogoContent: @Composable (HeiderTvChannelUi, Modifier) -> Unit = { _, mod ->
-        Box(
-            modifier = mod.background(Color(0xFF1A222D)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.LiveTv,
-                contentDescription = null,
-                tint = Color(0xFF9AA6B2),
-                modifier = Modifier.size(13.dp)
-            )
-        }
-    }
+    onToggleFavorite: (String) -> Unit = {},
+    onRefreshPlaylists: () -> Unit = {},
+    onOpenM3uManagerProtected: () -> Unit = {},
+    onClearHistory: () -> Unit = {},
+    onLogout: () -> Unit = {},
+    logoContent: @Composable (Modifier) -> Unit,
+    channelLogoContent: @Composable (HeiderTvChannelUi, Modifier) -> Unit
 ) {
     var selectedSection by remember { mutableStateOf(TvSection.TV) }
     var isFullscreen by remember { mutableStateOf(false) }
-    var showSettingsMenu by remember { mutableStateOf(false) }
-    var lastOkClickMs by remember { mutableLongStateOf(0L) }
+    var showSettings by remember { mutableStateOf(false) }
+    var selectedSettingsTab by remember { mutableStateOf(SettingsTab.MY_ACCOUNT) }
 
-    val canToggleFullscreenOnDouble = !showSettingsMenu && selectedSection == TvSection.TV
+    var showSearch by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
+    var listFilterMode by remember { mutableStateOf("Todos") }
 
-    val triggerDoubleActionFullscreen: () -> Unit = {
-        if (canToggleFullscreenOnDouble) {
-            val now = SystemClock.elapsedRealtime()
-            if (now - lastOkClickMs in 1..420) {
-                isFullscreen = !isFullscreen
-                lastOkClickMs = 0L
-            } else {
-                lastOkClickMs = now
-            }
+    var lastPlayerOkTime by remember { mutableLongStateOf(0L) }
+    var lastChannelClickId by remember { mutableStateOf("") }
+    var lastChannelClickTime by remember { mutableLongStateOf(0L) }
+
+    fun toggleFullscreen() {
+        isFullscreen = !isFullscreen
+    }
+
+    fun triggerChannelDoubleOk(channel: HeiderTvChannelUi) {
+        val now = System.currentTimeMillis()
+        val isDouble = lastChannelClickId == channel.id && (now - lastChannelClickTime) < 420L
+        lastChannelClickId = channel.id
+        lastChannelClickTime = now
+        onSelectChannel(channel)
+        if (isDouble) {
+            isFullscreen = true
         }
     }
 
-    Box(
+    BackHandler(enabled = isFullscreen || showSettings) {
+        when {
+            isFullscreen -> isFullscreen = false
+            showSettings -> showSettings = false
+        }
+    }
+
+    val filteredChannels = remember(channels, selectedSection, searchQuery, listFilterMode, favoritesIds, historyIds) {
+        val bySection = when (selectedSection) {
+            TvSection.TV -> channels
+            TvSection.GRATIS -> channels.filter {
+                it.group.contains("free", true) || it.group.contains("gratis", true) || it.name.contains("hd", true)
+            }.ifEmpty { channels }
+            TvSection.DESTACADOS -> channels.filter { favoritesIds.contains(it.id) }.ifEmpty { channels.take(30) }
+            TvSection.PELICULA -> channels.filter {
+                it.group.contains("pel", true) || it.group.contains("cine", true) || it.group.contains("movie", true)
+            }
+            TvSection.SERIES -> channels.filter { it.group.contains("serie", true) }
+            TvSection.KIDS -> channels.filter {
+                it.group.contains("kid", true) || it.group.contains("infantil", true)
+            }
+            TvSection.ANIME -> channels.filter { it.group.contains("anime", true) }
+        }
+
+        val byMode = when (listFilterMode) {
+            "Favoritos" -> bySection.filter { favoritesIds.contains(it.id) }
+            "Historial" -> historyIds.mapNotNull { id -> bySection.find { it.id == id } }
+            else -> bySection
+        }
+
+        if (searchQuery.isBlank()) byMode
+        else byMode.filter {
+            it.name.contains(searchQuery, ignoreCase = true) ||
+                it.group.contains(searchQuery, ignoreCase = true)
+        }
+    }
+
+    if (isFullscreen) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black)
+                .onPreviewKeyEvent { ev ->
+                    if (ev.type == KeyEventType.KeyUp &&
+                        (ev.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
+                            ev.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_ENTER)
+                    ) {
+                        val now = System.currentTimeMillis()
+                        if (now - lastPlayerOkTime < 420L) {
+                            isFullscreen = false
+                        }
+                        lastPlayerOkTime = now
+                        true
+                    } else false
+                }
+                .combinedClickable(
+                    onClick = {},
+                    onDoubleClick = { isFullscreen = false }
+                )
+        ) {
+            AndroidView(
+                factory = { playerViewFactory() },
+                modifier = Modifier.fillMaxSize()
+            )
+            IconButton(
+                onClick = { isFullscreen = false },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(14.dp)
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color.Black.copy(alpha = 0.55f))
+            ) {
+                Icon(
+                    imageVector = Icons.Default.CloseFullscreen,
+                    contentDescription = "Salir de pantalla completa",
+                    tint = Color.White,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+        return
+    }
+
+    if (showSettings) {
+        HaiderSettingsView(
+            selectedTab = selectedSettingsTab,
+            onSelectTab = { selectedSettingsTab = it },
+            onClose = { showSettings = false },
+            channelCount = channels.size,
+            historyCount = historyIds.size,
+            onOpenM3uManagerProtected = onOpenM3uManagerProtected,
+            onClearHistory = onClearHistory,
+            onLogout = onLogout
+        )
+        return
+    }
+
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0A0C10))
+            .background(HaiderBg)
+            .statusBarsPadding()
+            .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
-        if (showSettingsMenu) {
-            SettingsScreen(onClose = { showSettingsMenu = false })
-        } else if (isFullscreen) {
+        // Barra superior compacta: solo logo a la izquierda + íconos y reloj a la derecha
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(34.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            logoContent(
+                Modifier
+                    .height(24.dp)
+                    .width(68.dp)
+            )
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                TopCompactAction(
+                    icon = Icons.Default.Search,
+                    contentDescription = "Buscar",
+                    onClick = { showSearch = !showSearch }
+                )
+                TopCompactAction(
+                    icon = Icons.Default.Star,
+                    contentDescription = "Favoritos",
+                    onClick = {
+                        listFilterMode = if (listFilterMode == "Favoritos") "Todos" else "Favoritos"
+                    }
+                )
+                TopCompactAction(
+                    icon = Icons.Default.History,
+                    contentDescription = "Historial",
+                    onClick = {
+                        listFilterMode = if (listFilterMode == "Historial") "Todos" else "Historial"
+                    }
+                )
+                TopCompactAction(
+                    icon = Icons.Default.Refresh,
+                    contentDescription = "Actualizar listas",
+                    onClick = onRefreshPlaylists
+                )
+                TopCompactAction(
+                    icon = Icons.Default.Settings,
+                    contentDescription = "Ajustes",
+                    onClick = { showSettings = true }
+                )
+
+                Spacer(modifier = Modifier.width(6.dp))
+                Icon(
+                    imageVector = Icons.Default.Wifi,
+                    contentDescription = null,
+                    tint = Color.White.copy(alpha = 0.85f),
+                    modifier = Modifier.size(14.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = clockText,
+                    color = Color.White,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
+
+        if (showSearch) {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                singleLine = true,
+                placeholder = { Text("Buscar canal...", fontSize = 12.sp) },
+                trailingIcon = {
+                    IconButton(onClick = {
+                        searchQuery = ""
+                        showSearch = false
+                    }) {
+                        Icon(Icons.Default.Close, contentDescription = "Cerrar", tint = Color.White, modifier = Modifier.size(16.dp))
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = AccentBlue,
+                    unfocusedBorderColor = HaiderBorder,
+                    focusedTextColor = Color.White,
+                    unfocusedTextColor = Color.White
+                )
+            )
+        }
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            // Columna 1: Menú lateral compacto
+            LazyColumn(
+                modifier = Modifier
+                    .width(126.dp)
+                    .fillMaxHeight(),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                contentPadding = PaddingValues(vertical = 2.dp)
+            ) {
+                items(TvSection.entries) { section ->
+                    var focused by remember { mutableStateOf(false) }
+                    val selected = selectedSection == section
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(36.dp)
+                            .haiderFocusCursor(focused = focused, active = selected, radiusDp = 7)
+                            .onFocusChanged { focused = it.isFocused }
+                            .focusable()
+                            .clickable { selectedSection = section }
+                            .padding(horizontal = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        Icon(
+                            imageVector = tvSectionIcon(section),
+                            contentDescription = section.label,
+                            tint = if (focused || selected) AccentBlue else Color(0xFFB4BCCB),
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = section.label,
+                            color = Color.White,
+                            fontSize = 12.sp,
+                            fontWeight = if (focused || selected) FontWeight.Bold else FontWeight.Normal,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+
+            // Columna 2: Reproductor central dominante (~60%)
+            var playerFocused by remember { mutableStateOf(false) }
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .weight(1.55f)
+                    .fillMaxHeight()
+                    .haiderFocusCursor(focused = playerFocused, active = false, radiusDp = 10)
                     .background(Color.Black)
+                    .onFocusChanged { playerFocused = it.isFocused }
                     .focusable()
-                    .onKeyEvent { event ->
-                        if (event.type == KeyEventType.KeyUp &&
-                            (event.key == androidx.compose.ui.input.key.Key.Enter ||
-                                event.key == androidx.compose.ui.input.key.Key.DirectionCenter)
+                    .onPreviewKeyEvent { ev ->
+                        if (ev.type == KeyEventType.KeyUp &&
+                            (ev.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
+                                ev.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_ENTER)
                         ) {
-                            triggerDoubleActionFullscreen()
+                            val now = System.currentTimeMillis()
+                            if (now - lastPlayerOkTime < 420L) {
+                                toggleFullscreen()
+                            }
+                            lastPlayerOkTime = now
                             true
-                        } else if (event.type == KeyEventType.KeyUp &&
-                            event.key == androidx.compose.ui.input.key.Key.Back
-                        ) {
-                            isFullscreen = false
-                            true
-                        } else {
-                            false
-                        }
+                        } else false
                     }
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) {
-                        triggerDoubleActionFullscreen()
-                    }
+                    .combinedClickable(
+                        onClick = {},
+                        onDoubleClick = { toggleFullscreen() }
+                    )
             ) {
                 AndroidView(
                     factory = { playerViewFactory() },
                     modifier = Modifier.fillMaxSize()
                 )
-            }
-        } else {
-            Column(modifier = Modifier.fillMaxSize()) {
-                TopCompactBar(
-                    clockText = clockText,
-                    logoContent = logoContent,
-                    onSearch = onOpenSearch,
-                    onHistory = onOpenHistory,
-                    onSettings = {
-                        onOpenSettingsDrawer()
-                        showSettingsMenu = true
-                    }
-                )
 
+                if (currentChannel == null) {
+                    Text(
+                        text = if (isLoadingChannels) "Cargando lista..." else "Sin transmisión activa",
+                        color = Color.White.copy(alpha = 0.55f),
+                        fontSize = 12.sp,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
+
+                IconButton(
+                    onClick = { toggleFullscreen() },
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(10.dp)
+                        .size(32.dp)
+                        .clip(RoundedCornerShape(7.dp))
+                        .background(Color.Black.copy(alpha = 0.55f))
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.OpenInFull,
+                        contentDescription = "Expandir",
+                        tint = Color.White,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+
+            // Columna 3: Lista derecha de canales siempre visible
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            ) {
                 Row(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 6.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        .fillMaxWidth()
+                        .padding(bottom = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    LeftSectionRail(
-                        selected = selectedSection,
-                        onSelect = {
-                            selectedSection = it
-                            if (it != TvSection.TV) isFullscreen = false
-                        },
-                        modifier = Modifier
-                            .weight(0.18f)
-                            .fillMaxHeight()
+                    Text(
+                        text = "${selectedSection.label} (${filteredChannels.size})",
+                        color = Color(0xFFB4BCCB),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
+                    if (isLoadingChannels) {
+                        CircularProgressIndicator(
+                            color = AccentBlue,
+                            modifier = Modifier.size(13.dp),
+                            strokeWidth = 2.dp
+                        )
+                    }
+                }
 
-                    CenterPlayerPane(
-                        currentChannel = currentChannel,
-                        canDoubleFullscreen = canToggleFullscreenOnDouble,
-                        onDoubleFullscreen = { isFullscreen = !isFullscreen },
-                        onExpandClick = { isFullscreen = true },
-                        playerViewFactory = playerViewFactory,
-                        modifier = Modifier
-                            .weight(0.60f)
-                            .fillMaxHeight()
-                    )
+                if (listFilterMode != "Todos") {
+                    Row(
+                        modifier = Modifier.padding(bottom = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        FilterChip(
+                            selected = true,
+                            onClick = { listFilterMode = "Todos" },
+                            label = { Text(listFilterMode, fontSize = 10.sp) }
+                        )
+                    }
+                }
 
-                    RightChannelList(
-                        channels = channels,
-                        currentChannel = currentChannel,
-                        onChannelClick = { item ->
-                            onSelectChannel(item)
-                            triggerDoubleActionFullscreen()
-                        },
-                        channelLogoContent = channelLogoContent,
+                if (filteredChannels.isEmpty()) {
+                    Box(
                         modifier = Modifier
-                            .weight(0.22f)
-                            .fillMaxHeight()
-                    )
+                            .fillMaxSize()
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(HaiderSurface)
+                            .padding(10.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = if (isLoadingChannels) "Cargando canales..." else "Sin canales en esta sección",
+                            color = Color.Gray,
+                            fontSize = 11.sp
+                        )
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        items(filteredChannels, key = { it.id }) { channel ->
+                            var focused by remember { mutableStateOf(false) }
+                            val isPlaying = currentChannel?.streamUrl == channel.streamUrl && channel.streamUrl.isNotBlank()
+
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(44.dp)
+                                    .haiderFocusCursor(focused = focused, active = isPlaying, radiusDp = 7)
+                                    .background(if (focused || isPlaying) Color.Transparent else HaiderSurface)
+                                    .onFocusChanged { focused = it.isFocused }
+                                    .focusable()
+                                    .onPreviewKeyEvent { ev ->
+                                        if (ev.type == KeyEventType.KeyUp &&
+                                            (ev.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
+                                                ev.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_ENTER)
+                                        ) {
+                                            triggerChannelDoubleOk(channel)
+                                            true
+                                        } else false
+                                    }
+                                    .combinedClickable(
+                                        onClick = { triggerChannelDoubleOk(channel) },
+                                        onDoubleClick = {
+                                            onSelectChannel(channel)
+                                            isFullscreen = true
+                                        }
+                                    )
+                                    .padding(horizontal = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                channelLogoContent(
+                                    channel,
+                                    Modifier
+                                        .size(width = 34.dp, height = 26.dp)
+                                        .clip(RoundedCornerShape(5.dp))
+                                )
+                                Spacer(modifier = Modifier.width(7.dp))
+                                if (isPlaying) {
+                                    Icon(
+                                        imageVector = Icons.Default.PlayArrow,
+                                        contentDescription = null,
+                                        tint = AccentGreen,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(2.dp))
+                                }
+                                Text(
+                                    text = channel.name,
+                                    color = Color.White,
+                                    fontSize = 12.sp,
+                                    fontWeight = if (isPlaying || focused) FontWeight.Bold else FontWeight.Normal,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -255,367 +622,102 @@ fun HeiderTvApp(
 }
 
 @Composable
-private fun TopCompactBar(
-    clockText: String,
-    logoContent: @Composable (Modifier) -> Unit,
-    onSearch: () -> Unit,
-    onHistory: () -> Unit,
-    onSettings: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(34.dp)
-            .padding(horizontal = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        logoContent(Modifier.height(22.dp))
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            CompactTopIconButton(Icons.Outlined.Search, "Buscar", onSearch)
-            CompactTopIconButton(Icons.Outlined.History, "Historial", onHistory)
-            CompactTopIconButton(Icons.Outlined.Settings, "Ajustes", onSettings)
-            Text(
-                text = clockText,
-                color = Color(0xFFE6ECF2),
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1
-            )
-        }
-    }
-}
-
-@Composable
-private fun CompactTopIconButton(
+private fun TopCompactAction(
     icon: ImageVector,
     contentDescription: String,
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
-    Box(
+    IconButton(
+        onClick = onClick,
         modifier = Modifier
-            .size(24.dp)
-            .clip(RoundedCornerShape(6.dp))
-            .background(if (focused) Color.White.copy(alpha = 0.14f) else Color.Transparent)
-            .border(
-                width = if (focused) 1.5.dp else 0.dp,
-                brush = if (focused) AzulVerdeCursorBrush else Brush.linearGradient(
-                    listOf(Color.Transparent, Color.Transparent)
-                ),
-                shape = RoundedCornerShape(6.dp)
-            )
+            .size(30.dp)
+            .haiderFocusCursor(focused = focused, radiusDp = 6)
             .onFocusChanged { focused = it.isFocused }
-            .focusable()
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = Color(0xFFE6ECF2),
-            modifier = Modifier.size(15.dp)
+            tint = if (focused) AccentBlue else Color.White,
+            modifier = Modifier.size(17.dp)
         )
     }
 }
 
 @Composable
-private fun LeftSectionRail(
-    selected: TvSection,
-    onSelect: (TvSection) -> Unit,
-    modifier: Modifier = Modifier
+private fun HaiderSettingsView(
+    selectedTab: SettingsTab,
+    onSelectTab: (SettingsTab) -> Unit,
+    onClose: () -> Unit,
+    channelCount: Int,
+    historyCount: Int,
+    onOpenM3uManagerProtected: () -> Unit,
+    onClearHistory: () -> Unit,
+    onLogout: () -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        contentPadding = PaddingValues(vertical = 2.dp)
-    ) {
-        items(TvSection.entries) { section ->
-            var focused by remember { mutableStateOf(false) }
-            val isSelected = section == selected
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(34.dp)
-                    .clip(RoundedCornerShape(7.dp))
-                    .background(
-                        when {
-                            focused -> Color(0xFF00C2FF).copy(alpha = 0.16f)
-                            isSelected -> Color.White.copy(alpha = 0.10f)
-                            else -> Color.Transparent
-                        }
-                    )
-                    .border(
-                        width = if (focused) 1.5.dp else 0.dp,
-                        brush = if (focused) AzulVerdeCursorBrush else Brush.linearGradient(
-                            listOf(Color.Transparent, Color.Transparent)
-                        ),
-                        shape = RoundedCornerShape(7.dp)
-                    )
-                    .onFocusChanged { focused = it.isFocused }
-                    .focusable()
-                    .clickable { onSelect(section) }
-                    .padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(7.dp)
-            ) {
-                Icon(
-                    imageVector = section.icon,
-                    contentDescription = section.label,
-                    tint = if (isSelected || focused) Color.White else Color(0xFF9AA6B2),
-                    modifier = Modifier.size(15.dp)
-                )
-                Text(
-                    text = section.label,
-                    color = if (isSelected || focused) Color.White else Color(0xFFB6C2CE),
-                    fontSize = 11.sp,
-                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun CenterPlayerPane(
-    currentChannel: HeiderTvChannelUi?,
-    canDoubleFullscreen: Boolean,
-    onDoubleFullscreen: () -> Unit,
-    onExpandClick: () -> Unit,
-    playerViewFactory: () -> PlayerView,
-    modifier: Modifier = Modifier
-) {
-    var focused by remember { mutableStateOf(false) }
-    var expandFocused by remember { mutableStateOf(false) }
-    var lastTapMs by remember { mutableLongStateOf(0L) }
-
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(Color.Black)
-            .border(
-                width = if (focused) 1.5.dp else 0.dp,
-                brush = if (focused) AzulVerdeCursorBrush else Brush.linearGradient(
-                    listOf(Color.Transparent, Color.Transparent)
-                ),
-                shape = RoundedCornerShape(8.dp)
-            )
-            .onFocusChanged { focused = it.isFocused }
-            .focusable()
-            .onKeyEvent { event ->
-                if (canDoubleFullscreen &&
-                    event.type == KeyEventType.KeyUp &&
-                    (event.key == androidx.compose.ui.input.key.Key.Enter ||
-                        event.key == androidx.compose.ui.input.key.Key.DirectionCenter)
-                ) {
-                    val now = SystemClock.elapsedRealtime()
-                    if (now - lastTapMs in 1..420) {
-                        onDoubleFullscreen()
-                        lastTapMs = 0L
-                    } else {
-                        lastTapMs = now
-                    }
-                    true
-                } else {
-                    false
-                }
-            }
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null
-            ) {
-                if (canDoubleFullscreen) {
-                    val now = SystemClock.elapsedRealtime()
-                    if (now - lastTapMs in 1..420) {
-                        onDoubleFullscreen()
-                        lastTapMs = 0L
-                    } else {
-                        lastTapMs = now
-                    }
-                }
-            }
-    ) {
-        AndroidView(
-            factory = { playerViewFactory() },
-            modifier = Modifier.fillMaxSize()
-        )
-
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(8.dp)
-                .size(28.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(Color.Black.copy(alpha = 0.55f))
-                .border(
-                    width = if (expandFocused) 1.5.dp else 0.dp,
-                    brush = if (expandFocused) AzulVerdeCursorBrush else Brush.linearGradient(
-                        listOf(Color.Transparent, Color.Transparent)
-                    ),
-                    shape = RoundedCornerShape(6.dp)
-                )
-                .onFocusChanged { expandFocused = it.isFocused }
-                .focusable()
-                .clickable(onClick = onExpandClick),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.OpenInFull,
-                contentDescription = currentChannel?.name ?: "Expandir",
-                tint = Color.White,
-                modifier = Modifier.size(15.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun RightChannelList(
-    channels: List<HeiderTvChannelUi>,
-    currentChannel: HeiderTvChannelUi?,
-    onChannelClick: (HeiderTvChannelUi) -> Unit,
-    channelLogoContent: @Composable (HeiderTvChannelUi, Modifier) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    LazyColumn(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(3.dp),
-        contentPadding = PaddingValues(vertical = 2.dp)
-    ) {
-        items(channels, key = { it.id }) { channel ->
-            var focused by remember { mutableStateOf(false) }
-            val active = channel.id == currentChannel?.id
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(34.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(
-                        when {
-                            focused -> Color(0xFF00E676).copy(alpha = 0.14f)
-                            active -> Color.White.copy(alpha = 0.10f)
-                            else -> Color.Transparent
-                        }
-                    )
-                    .border(
-                        width = if (focused) 1.5.dp else 0.dp,
-                        brush = if (focused) AzulVerdeCursorBrush else Brush.linearGradient(
-                            listOf(Color.Transparent, Color.Transparent)
-                        ),
-                        shape = RoundedCornerShape(6.dp)
-                    )
-                    .onFocusChanged { focused = it.isFocused }
-                    .focusable()
-                    .clickable { onChannelClick(channel) }
-                    .padding(horizontal = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(7.dp)
-            ) {
-                channelLogoContent(
-                    channel,
-                    Modifier
-                        .size(22.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                )
-                Text(
-                    text = channel.name,
-                    color = if (active || focused) Color.White else Color(0xFFD0D7DE),
-                    fontSize = 11.sp,
-                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                if (active) {
-                    Icon(
-                        imageVector = Icons.Outlined.PlayArrow,
-                        contentDescription = null,
-                        tint = Color(0xFF00E676),
-                        modifier = Modifier.size(13.dp)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SettingsScreen(onClose: () -> Unit) {
-    var selectedTab by remember { mutableStateOf(SettingsTab.ACCOUNT) }
-    var adultLockEnabled by remember { mutableStateOf(true) }
-    var aspectRatio by remember { mutableStateOf("Pantalla completa") }
+    var screenFormat by remember { mutableStateOf("Normal") }
     var audioLang by remember { mutableStateOf("Español") }
-    var subtitlesEnabled by remember { mutableStateOf(true) }
-    var cacheMessage by remember { mutableStateOf("") }
+    var subtitlesOn by remember { mutableStateOf(true) }
+    var subLang by remember { mutableStateOf("Español") }
+    var subSize by remember { mutableStateOf("Normal") }
+    var subStyle by remember { mutableStateOf("Aa") }
+    var lockEnabled by remember { mutableStateOf(false) }
 
     Row(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0A0C10))
-            .onKeyEvent { event ->
-                if (event.type == KeyEventType.KeyUp &&
-                    event.key == androidx.compose.ui.input.key.Key.Back
-                ) {
-                    onClose()
-                    true
-                } else {
-                    false
+            .background(HaiderBg)
+            .statusBarsPadding()
+            .padding(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        // Menú izquierdo: 7 opciones exactas
+        Column(
+            modifier = Modifier
+                .width(240.dp)
+                .fillMaxHeight(),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("HAIDER TV", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
+                    Icon(Icons.Default.Close, contentDescription = "Volver", tint = Color.White)
                 }
             }
-    ) {
-        LazyColumn(
-            modifier = Modifier
-                .width(245.dp)
-                .fillMaxHeight()
-                .background(Color(0xFF101318))
-                .padding(8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            items(SettingsTab.entries) { tab ->
+
+            SettingsTab.entries.forEach { tab ->
                 var focused by remember { mutableStateOf(false) }
-                val active = tab == selectedTab
+                val active = selectedTab == tab
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(36.dp)
-                        .clip(RoundedCornerShape(7.dp))
-                        .background(
-                            when {
-                                focused -> Color(0xFF00C2FF).copy(alpha = 0.16f)
-                                active -> Color(0xFF2B6EF3)
-                                else -> Color.Transparent
-                            }
-                        )
-                        .border(
-                            width = if (focused) 1.5.dp else 0.dp,
-                            brush = if (focused) AzulVerdeCursorBrush else Brush.linearGradient(
-                                listOf(Color.Transparent, Color.Transparent)
-                            ),
-                            shape = RoundedCornerShape(7.dp)
-                        )
+                        .height(42.dp)
+                        .haiderFocusCursor(focused = focused, active = active, radiusDp = 8)
+                        .background(if (active) Color(0xFF1D6FE8) else Color.Transparent)
                         .onFocusChanged { focused = it.isFocused }
                         .focusable()
-                        .clickable { selectedTab = tab }
-                        .padding(horizontal = 10.dp),
+                        .clickable { onSelectTab(tab) }
+                        .padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Icon(
-                        imageVector = tab.icon,
-                        contentDescription = tab.label,
+                        imageVector = settingsTabIcon(tab),
+                        contentDescription = null,
                         tint = Color.White,
-                        modifier = Modifier.size(15.dp)
+                        modifier = Modifier.size(18.dp)
                     )
                     Text(
                         text = tab.label,
                         color = Color.White,
-                        fontSize = 11.sp,
+                        fontSize = 13.sp,
+                        fontWeight = if (active || focused) FontWeight.Bold else FontWeight.Normal,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -623,136 +725,144 @@ private fun SettingsScreen(onClose: () -> Unit) {
             }
         }
 
+        // Panel derecho de ajustes
         Column(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxHeight()
+                .clip(RoundedCornerShape(12.dp))
+                .background(GlassPanel)
                 .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text(
-                text = selectedTab.label,
-                color = Color.White,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-
             when (selectedTab) {
-                SettingsTab.ACCOUNT -> {
-                    Text("Cuenta activa en HAIDER TV", color = Color(0xFFB6C2CE), fontSize = 12.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { cacheMessage = "Estado actualizado" }) {
-                            Text("Actualizar", fontSize = 11.sp)
+                SettingsTab.MY_ACCOUNT -> {
+                    Text("Mi Cuenta", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Icon(Icons.Default.AccountCircle, contentDescription = null, tint = AccentBlue, modifier = Modifier.size(54.dp))
+                        Column {
+                            Text("HAIDER TV", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Canales cargados: $channelCount", color = Color.Gray, fontSize = 12.sp)
                         }
-                        OutlinedButton(
-                            onClick = onClose,
-                            border = BorderStroke(1.dp, Color(0xFF334155))
-                        ) {
-                            Text("Volver a TV", color = Color.White, fontSize = 11.sp)
-                        }
+                    }
+                    Button(
+                        onClick = onLogout,
+                        colors = ButtonDefaults.buttonColors(containerColor = LiveRed)
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null)
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Salir")
                     }
                 }
 
-                SettingsTab.ORDERS -> {
-                    Text("No tienes records de compras.", color = Color(0xFFB6C2CE), fontSize = 12.sp)
+                SettingsTab.ORDER_HISTORY -> {
+                    Text("Order Historial de pedidos", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text("Registros en historial: $historyCount", color = Color.LightGray, fontSize = 14.sp)
+                    Button(
+                        onClick = onClearHistory,
+                        colors = ButtonDefaults.buttonColors(containerColor = HaiderSurface)
+                    ) {
+                        Text("Borrar historial", color = Color.White)
+                    }
                 }
 
                 SettingsTab.MY_LIST -> {
-                    Text(
-                        "Historia  ·  Mi favoritos  ·  Mi suscripción  ·  Adulto",
-                        color = Color(0xFFB6C2CE),
-                        fontSize = 12.sp
-                    )
+                    Text("Mi lista", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text("Gestiona tus favoritos y reproducción reciente desde la pantalla principal.", color = Color.LightGray, fontSize = 13.sp)
                 }
 
                 SettingsTab.LOCK -> {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Text("Contenido adulto", color = Color.White, fontSize = 13.sp)
+                    Text("Bloqueo", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("Bloqueo de controles", color = Color.White)
                         Switch(
-                            checked = adultLockEnabled,
-                            onCheckedChange = { adultLockEnabled = it }
+                            checked = lockEnabled,
+                            onCheckedChange = { lockEnabled = it },
+                            colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = AccentBlue)
                         )
                     }
                 }
 
-                SettingsTab.PLAYBACK -> {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("Pantalla completa", "Normal", "16:9", "4:3").forEach { mode ->
-                            OutlinedButton(
-                                onClick = { aspectRatio = mode },
-                                border = BorderStroke(
-                                    1.dp,
-                                    if (aspectRatio == mode) Color(0xFF00E676) else Color(0xFF334155)
-                                )
-                            ) {
-                                Text(mode, color = Color.White, fontSize = 11.sp)
-                            }
-                        }
+                SettingsTab.GLOBAL_PLAYBACK -> {
+                    Text("Configuración global de reproducción", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    OptionRow("Formato de pantalla", listOf("Pantalla completa", "Normal", "16:9", "4:3"), screenFormat) { screenFormat = it }
+                    OptionRow("Audio", listOf("Español", "Portugués", "Inglés"), audioLang) { audioLang = it }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("Subtítulos", color = Color.White, fontSize = 14.sp)
+                        Switch(checked = subtitlesOn, onCheckedChange = { subtitlesOn = it })
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("Español", "Portugués", "Inglés").forEach { lang ->
-                            OutlinedButton(
-                                onClick = { audioLang = lang },
-                                border = BorderStroke(
-                                    1.dp,
-                                    if (audioLang == lang) Color(0xFF00C2FF) else Color(0xFF334155)
-                                )
-                            ) {
-                                Text(lang, color = Color.White, fontSize = 11.sp)
-                            }
-                        }
-                    }
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Text("Subtítulos", color = Color.White, fontSize = 12.sp)
-                        Switch(
-                            checked = subtitlesEnabled,
-                            onCheckedChange = { subtitlesEnabled = it }
-                        )
-                    }
+                    OptionRow("Idioma", listOf("Español", "Portugués", "Inglés"), subLang) { subLang = it }
+                    OptionRow("Tamaño", listOf("Normal", "Grande", "Pequeño"), subSize) { subSize = it }
+                    OptionRow("Estilo", listOf("Aa", "Aa+", "Aa-"), subStyle) { subStyle = it }
                 }
 
                 SettingsTab.ABOUT -> {
-                    Text(
-                        "HAIDER TV reúne canales en vivo y catálogo multimedia con interfaz optimizada para control remoto y pantalla táctil.",
-                        color = Color(0xFFB6C2CE),
-                        fontSize = 12.sp
-                    )
+                    Text("Sobre nosotros", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text("HAIDER TV — Aplicación de reproducción multimedia.", color = Color.LightGray, fontSize = 14.sp)
                 }
 
                 SettingsTab.SETTINGS -> {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
-                            onClick = { cacheMessage = "Historia limpiada" },
-                            border = BorderStroke(1.dp, Color(0xFF334155))
-                        ) {
-                            Text("Limpiar historia", color = Color.White, fontSize = 11.sp)
-                        }
-                        OutlinedButton(
-                            onClick = { cacheMessage = "Caché de fotos limpiada" },
-                            border = BorderStroke(1.dp, Color(0xFF334155))
-                        ) {
-                            Text("Limpiar caché de foto", color = Color.White, fontSize = 11.sp)
-                        }
-                        OutlinedButton(
-                            onClick = { cacheMessage = "Todo limpiado" },
-                            border = BorderStroke(1.dp, Color(0xFF334155))
-                        ) {
-                            Text("Limpiar todos", color = Color.White, fontSize = 11.sp)
-                        }
+                    Text("Configuración", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text("Administra las listas M3U con contraseña.", color = Color.LightGray, fontSize = 13.sp)
+                    Button(
+                        onClick = onOpenM3uManagerProtected,
+                        colors = ButtonDefaults.buttonColors(containerColor = AccentBlue)
+                    ) {
+                        Icon(Icons.Default.PlaylistAdd, contentDescription = null, tint = Color.Black)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Listas M3U (URL)", color = Color.Black, fontWeight = FontWeight.Bold)
                     }
-                    Text("Versión actual de HAIDER TV", color = Color(0xFF9AA6B2), fontSize = 11.sp)
                 }
-            }
-
-            if (cacheMessage.isNotEmpty()) {
-                Text(cacheMessage, color = Color(0xFF00E676), fontSize = 11.sp)
             }
         }
     }
+}
+
+@Composable
+private fun OptionRow(
+    title: String,
+    options: List<String>,
+    selected: String,
+    onSelect: (String) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(title, color = Color.LightGray, fontSize = 13.sp, modifier = Modifier.width(120.dp))
+        options.forEach { opt ->
+            val isSel = opt == selected
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(if (isSel) AccentBlue.copy(alpha = 0.25f) else HaiderSurface)
+                    .border(1.dp, if (isSel) AccentGreen else HaiderBorder, RoundedCornerShape(8.dp))
+                    .clickable { onSelect(opt) }
+                    .padding(horizontal = 12.dp, vertical = 7.dp)
+            ) {
+                Text(opt, color = Color.White, fontSize = 12.sp, fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal)
+            }
+        }
+    }
+}
+
+private fun tvSectionIcon(section: TvSection): ImageVector = when (section) {
+    TvSection.TV -> Icons.Default.LiveTv
+    TvSection.GRATIS -> Icons.Default.Tv
+    TvSection.DESTACADOS -> Icons.Default.Star
+    TvSection.PELICULA -> Icons.Default.Movie
+    TvSection.SERIES -> Icons.Default.SportsSoccer
+    TvSection.KIDS -> Icons.Default.ChildCare
+    TvSection.ANIME -> Icons.Default.AutoAwesome
+}
+
+private fun settingsTabIcon(tab: SettingsTab): ImageVector = when (tab) {
+    SettingsTab.MY_ACCOUNT -> Icons.Default.AccountCircle
+    SettingsTab.ORDER_HISTORY -> Icons.Default.ReceiptLong
+    SettingsTab.MY_LIST -> Icons.AutoMirrored.Filled.ListAlt
+    SettingsTab.LOCK -> Icons.Default.Lock
+    SettingsTab.GLOBAL_PLAYBACK -> Icons.Default.Tune
+    SettingsTab.ABOUT -> Icons.Default.Info
+    SettingsTab.SETTINGS -> Icons.Default.Settings
 }
