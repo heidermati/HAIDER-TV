@@ -56,6 +56,7 @@ class MainActivity : ComponentActivity() {
                 val scope = rememberCoroutineScope()
                 val isLoggedIn by storage.isLoggedIn.collectAsState(initial = false)
                 val playlists by storage.playlists.collectAsState(initial = emptyList())
+                val favorites by storage.favorites.collectAsState(initial = emptySet())
                 val history by storage.history.collectAsState(initial = emptyList())
 
                 if (!isLoggedIn) {
@@ -186,6 +187,9 @@ class MainActivity : ComponentActivity() {
                     channels = uiChannels,
                     currentChannel = currentUiChannel,
                     clockText = currentTime.ifBlank { "12:00 PM" },
+                    isLoadingChannels = isLoadingChannels,
+                    favoritesIds = favorites,
+                    historyIds = history,
                     playerViewFactory = {
                         PlayerView(this@MainActivity).apply {
                             player = exoPlayer
@@ -206,13 +210,13 @@ class MainActivity : ComponentActivity() {
                             scope.launch { storage.addToHistory(match.url) }
                         }
                     },
-                    onOpenHistory = {
-                        val firstHistUrl = history.firstOrNull()
-                        if (firstHistUrl != null) {
-                            allChannels.find { it.url == firstHistUrl }?.let { currentChannel = it }
-                        }
+                    onToggleFavorite = { url ->
+                        scope.launch { storage.toggleFavorite(url) }
                     },
-                    onOpenSettingsDrawer = {},
+                    onRefreshPlaylists = { reloadPlaylists() },
+                    onOpenM3uManagerProtected = { showM3uPasswordDialog = true },
+                    onClearHistory = { scope.launch { storage.clearHistory() } },
+                    onLogout = { scope.launch { storage.setLoggedIn(false) } },
                     logoContent = { mod ->
                         Image(
                             painter = painterResource(id = R.drawable.logo_haider_tv),
